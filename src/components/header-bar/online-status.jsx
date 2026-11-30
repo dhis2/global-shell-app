@@ -19,7 +19,7 @@ const { glyph } = onlineStatusTokens
  * badge, before the glyph.
  */
 export function OnlineStatus({ dense }) {
-    const styles = useOnlineStatusStyles()
+    const { styles, style } = useOnlineStatusStyles()
     const { isConnected: online } = useDhis2ConnectionStatus()
     const { onlineStatusMessage } = useOnlineStatusMessage()
 
@@ -51,6 +51,7 @@ export function OnlineStatus({ dense }) {
         return (
             <div
                 className={cx('container', 'bar', { offline: !online })}
+                style={style}
                 data-test="headerbar-online-status"
             >
                 {icon}
@@ -66,7 +67,11 @@ export function OnlineStatus({ dense }) {
     }
 
     return (
-        <div className="container badge" data-test="headerbar-online-status">
+        <div
+            className="container badge"
+            data-test="headerbar-online-status"
+            style={style}
+        >
             <div
                 className={cx('pill', {
                     offline: !online,

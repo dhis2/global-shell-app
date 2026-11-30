@@ -15,6 +15,7 @@ import {
     DEFAULT_HEADER_BAR_BG_COLOR,
     useCustomColorContext,
 } from './custom-color-context.jsx'
+import { onlineStatusTokens } from './online-status.tokens.js'
 
 const BADGE_REVEAL_DURATION_MS = 3000
 // The dot grows to the pill's height while the pill starts at the dot's size,
@@ -30,17 +31,21 @@ function icon(kind, color) {
     }
 }
 
-const DEFAULT_HOVER_BG_COLOR = '#104f7e'
+const DEFAULT_SHADE = onlineStatusTokens.background.default
 
-const getStyles = ({ bgColor, hasCustomColor, color }) => {
-    const hoverBackground = hasCustomColor
-        ? ''
-        : `background: ${DEFAULT_HOVER_BG_COLOR};`
-    const hoverIconStyle = hasCustomColor ? 'opacity: 0.6;' : ''
+const getStyles = ({
+    bgColor,
+    hasCustomColor,
+    color,
+    shade,
+    shadeBackground,
+}) => {
+    // Hover is the same shade as the status pill
+    const hoverBackground = shadeBackground || DEFAULT_SHADE
     const headerColor = bgColor || DEFAULT_HEADER_BAR_BG_COLOR
     // The badge's cut-out ring matches whatever is behind it, including the
     // darker background the link gets on hover
-    const hoverRingColor = hasCustomColor ? bgColor : DEFAULT_HOVER_BG_COLOR
+    const hoverRingColor = shade || (hasCustomColor ? bgColor : DEFAULT_SHADE)
 
     return css.resolve`
         a {
@@ -64,11 +69,7 @@ const getStyles = ({ bgColor, hasCustomColor, color }) => {
         }
         a:hover,
         a:active {
-            ${hoverBackground}
-        }
-        a:hover :global(svg),
-        a:active :global(svg) {
-            ${hoverIconStyle}
+            background: ${hoverBackground};
         }
 
         /*
@@ -127,7 +128,7 @@ const getStyles = ({ bgColor, hasCustomColor, color }) => {
              */
             block-size: ${PILL_HEIGHT}px;
             border-radius: 9px;
-            padding: 0 5px;
+            padding: 0 3px;
             color: ${headerColor};
             font-size: 11px;
             font-weight: 600;
@@ -197,6 +198,8 @@ export const NotificationIcon = ({
         color = colors.white,
         bgColor,
         hasCustomColor,
+        shade,
+        shadeBackground,
     } = useCustomColorContext()
     const [badgeExpanded, setBadgeExpanded] = useState(count > 0)
     // Turns the badge's transitions on after its first paint
@@ -260,8 +263,15 @@ export const NotificationIcon = ({
     }, [displayCount])
 
     const { className, styles } = useMemo(
-        () => getStyles({ bgColor, hasCustomColor, color }),
-        [bgColor, hasCustomColor, color]
+        () =>
+            getStyles({
+                bgColor,
+                hasCustomColor,
+                color,
+                shade,
+                shadeBackground,
+            }),
+        [bgColor, hasCustomColor, color, shade, shadeBackground]
     )
     const expandedClass =
         (badgeExpanded ? ' is-expanded' : '') + (ready ? ' is-ready' : '')

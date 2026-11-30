@@ -20,9 +20,10 @@ const Profile = ({ name, avatarId, helpUrl, username }) => {
         []
     )
 
-    const { hasCustomColor } = useCustomColorContext()
+    const { shadeBackground } = useCustomColorContext()
 
-    const hoverStyle = hasCustomColor ? 'opacity: 0.8;' : 'background: #104f7e;'
+    // Hover is the same shade as the status pill
+    const hoverStyle = `background: ${shadeBackground || '#10436a'};`
 
     return (
         <div
