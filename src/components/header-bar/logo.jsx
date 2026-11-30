@@ -5,9 +5,13 @@ import { LogoImage } from './logo-image.jsx'
 
 export const Logo = () => {
     const { baseUrl } = useConfig()
-    const customColor = useCustomColorContext()
+    const { shade, shadeBackground } = useCustomColorContext()
 
-    const backgroundColor = customColor?.bgColor ?? '#104f7e'
+    // The hover and the divider are the same shade as the status pill. The
+    // divider needs a plain colour, so a custom colour that isn't hex keeps
+    // the old faint line.
+    const hoverBackground = shadeBackground || '#10436a'
+    const dividerColor = shade || 'rgba(32, 32, 32, 0.15)'
 
     return (
         <div data-test="headerbar-logo">
@@ -23,10 +27,10 @@ export const Logo = () => {
                     margin-block: 0;
                     margin-inline-end: 8px;
                     margin-inline-start: 0;
-                    border-inline-end: 1px solid rgba(32, 32, 32, 0.15);
+                    border-inline-end: 1px solid ${dividerColor};
                 }
                 div:hover {
-                    background-color: ${backgroundColor};
+                    background: ${hoverBackground};
                 }
 
                 a,

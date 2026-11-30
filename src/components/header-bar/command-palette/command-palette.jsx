@@ -45,11 +45,12 @@ const CommandPalette = ({ apps, commands, shortcuts }) => {
         [apps, shortcuts, commands, actions]
     )
     const customColor = useCustomColorContext()
-    const hoverStyle = customColor?.bgColor
-        ? 'opacity: 0.6;'
-        : `background: #104f7e;`
-    const activeStyle = customColor?.bgColor
-        ? 'opacity: 0.8;'
+    // Hover is the same shade as the status pill
+    const hoverStyle = `background: ${
+        customColor?.shadeBackground || '#10436a'
+    };`
+    const activeStyle = customColor?.hasCustomColor
+        ? `background: ${customColor.shadeBackground};`
         : `background: #104067;`
 
     const filteredItems = useMemo(
@@ -208,11 +209,6 @@ const CommandPalette = ({ apps, commands, shortcuts }) => {
                 data-test="headerbar-apps-icon"
                 title={i18n.t('Command palette')}
                 aria-label={i18n.t('Command palette')}
-                style={
-                    customColor?.bgColor
-                        ? { backgroundColor: customColor?.bgColor }
-                        : {}
-                }
             >
                 <IconApps24 color={customColor?.color ?? colors.white} />
             </button>
