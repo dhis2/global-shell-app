@@ -20,7 +20,8 @@ const Profile = ({ name, avatarId, helpUrl, username }) => {
         []
     )
 
-    const { shadeBackground } = useCustomColorContext()
+    const { shadeBackground, avatarColor } = useCustomColorContext()
+    const avatarStyle = avatarColor ? `background-color: ${avatarColor};` : ''
 
     // Hover is the same shade as the status pill
     const hoverStyle = `background: ${shadeBackground || '#10436a'};`
@@ -93,6 +94,13 @@ const Profile = ({ name, avatarId, helpUrl, username }) => {
                 }
                 .headerbar-profile-btn:active {
                     ${hoverStyle}
+                }
+                /*
+                 * On custom header colours, the initials circle takes a deep
+                 * tone of the header's hue instead of the library's grey
+                 */
+                .headerbar-profile-btn :global(.text-avatar) {
+                    ${avatarStyle}
                 }
             `}</style>
         </div>

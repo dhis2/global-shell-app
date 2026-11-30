@@ -1,4 +1,9 @@
-import { oklchToHex, rgbToOklch, sameHueShade } from './same-hue-shade.js'
+import {
+    deepTone,
+    oklchToHex,
+    rgbToOklch,
+    sameHueShade,
+} from './same-hue-shade.js'
 
 const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
@@ -55,5 +60,52 @@ describe('sameHueShade', () => {
         expect(sameHueShade('#fff', { darken: 0.1 })).toMatch(/^#[0-9a-f]{6}$/)
         expect(sameHueShade('rgb(0, 0, 0)', { darken: 0.1 })).toBeNull()
         expect(sameHueShade(undefined, { darken: 0.1 })).toBeNull()
+    })
+})
+
+describe('deepTone', () => {
+    const lum = ([r, g, b]) => {
+        const f = (v) => {
+            v /= 255
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+    }
+    const contrastWithWhite = (hex) => 1.05 / (lum(parse(hex)) + 0.05)
+
+    it('keeps white initials readable on every header colour', () => {
+        const headers = [
+            ['#165c92', false],
+            ['#1e7b45', false],
+            ['#9b1c1c', false],
+            ['#000000', false],
+            ['#f5c518', true],
+            ['#cde6f7', true],
+            ['#f9d5b4', true],
+            ['#ffffff', true],
+        ]
+        for (const [hex, onLightHeader] of headers) {
+            const tone = deepTone(hex, { onLightHeader, warmYellows: 12 })
+            expect(contrastWithWhite(tone)).toBeGreaterThanOrEqual(4.5)
+        }
+    })
+
+    it('keeps the hue of the header', () => {
+        const blue = rgbToOklch(parse('#cde6f7'))
+        const tone = rgbToOklch(
+            parse(deepTone('#cde6f7', { onLightHeader: true }))
+        )
+        expect(Math.abs(tone.h - blue.h)).toBeLessThan(2)
+    })
+
+    it('goes lighter on headers too dark to go darker', () => {
+        const tone = rgbToOklch(
+            parse(deepTone('#000000', { onLightHeader: false }))
+        )
+        expect(tone.l).toBeGreaterThanOrEqual(0.29)
+    })
+
+    it('returns null for anything that is not hex', () => {
+        expect(deepTone('navy', { onLightHeader: false })).toBeNull()
     })
 })

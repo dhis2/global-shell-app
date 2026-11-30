@@ -1,13 +1,15 @@
 import PropTypes from 'prop-types'
 import React, { createContext, useContext, useMemo } from 'react'
 import { onlineStatusTokens } from './online-status.tokens.js'
-import { sameHueShade } from './same-hue-shade.js'
+import { deepTone, sameHueShade } from './same-hue-shade.js'
 
 export const DEFAULT_HEADER_BAR_BG_COLOR = '#165c92'
 
 const customColorContext = createContext({})
 
 const { tone, default: DEFAULT_SHADE } = onlineStatusTokens.background
+// Dark yellows read as olive without a stronger turn towards amber
+const AVATAR_WARM_YELLOWS = 12
 
 /**
  * A deeper shade of the header colour: the connection status pill's
@@ -25,6 +27,13 @@ const getShade = ({ bgColor, color }) => {
     })
     return {
         shade,
+        // The avatar's initials circle: a deep tone of the header's hue that
+        // keeps its white initials readable
+        avatarColor: deepTone(bgColor, {
+            onLightHeader: color === 'black',
+            saturation: tone.saturation,
+            warmYellows: AVATAR_WARM_YELLOWS,
+        }),
         shadeBackground:
             shade ||
             `linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)) ${bgColor}`,
@@ -42,7 +51,11 @@ export const CustomColorProvider = ({ color, bgColor, children }) => {
             hasCustomColor,
             ...(hasCustomColor
                 ? getShade({ bgColor, color })
-                : { shade: DEFAULT_SHADE, shadeBackground: DEFAULT_SHADE }),
+                : {
+                      shade: DEFAULT_SHADE,
+                      shadeBackground: DEFAULT_SHADE,
+                      avatarColor: null,
+                  }),
         }
     }, [color, bgColor])
     return (

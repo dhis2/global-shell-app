@@ -116,6 +116,18 @@ const ORANGE = 55
  * @param {number} [options.warmYellows=0] Degrees yellows turn towards orange
  * @returns {string|null} A hex colour, or null if `hex` isn't one
  */
+const warmerYellow = (h, warmYellows) => {
+    const yellowness = Math.max(0, 1 - Math.abs(h - YELLOW) / YELLOW_RANGE)
+    if (!warmYellows || yellowness === 0) {
+        return h
+    }
+    return (
+        h -
+        Math.sign(h - ORANGE) *
+            Math.min(Math.abs(h - ORANGE), warmYellows * yellowness)
+    )
+}
+
 export const sameHueShade = (
     hex,
     { darken, saturation = 1, warmYellows = 0 }
@@ -125,13 +137,7 @@ export const sameHueShade = (
         return null
     }
     const { l, c, h } = rgbToOklch(rgb)
-    let hue = h
-    const yellowness = Math.max(0, 1 - Math.abs(h - YELLOW) / YELLOW_RANGE)
-    if (warmYellows && yellowness > 0) {
-        hue -=
-            Math.sign(h - ORANGE) *
-            Math.min(Math.abs(h - ORANGE), warmYellows * yellowness)
-    }
+    const hue = warmerYellow(h, warmYellows)
     const darker = l - darken
     return oklchToHex({
         l:
@@ -140,5 +146,51 @@ export const sameHueShade = (
                 : darker,
         c: c * saturation,
         h: hue,
+    })
+}
+
+// A deep tone sits at this lightness on light headers, about 8:1 against
+// white text whatever the hue
+const DEEP_TONE_LIGHTNESS = 0.42
+// On dark headers it's this much darker than the header, or lighter (to at
+// least DEEP_TONE_LIFTED) when the header is too dark to go darker
+const DEEP_TONE_STEP = 0.12
+const DEEP_TONE_MIN = 0.2
+const DEEP_TONE_LIFTED = 0.3
+// Keeps very saturated headers from giving a garish tone
+const DEEP_TONE_MAX_CHROMA = 0.2
+
+/**
+ * A deep tone of a colour, for something with white text on top of it, such
+ * as the avatar's initials circle on a custom header colour. It keeps the
+ * colour's hue, so on a yellow header it's a dark amber rather than grey.
+ *
+ * @param {string} hex The header colour, such as '#f5c518'
+ * @param {object} options
+ * @param {boolean} options.onLightHeader Whether the header has black text
+ * @param {number} [options.saturation=1] Multiplies OKLCH chroma
+ * @param {number} [options.warmYellows=0] Degrees yellows turn towards orange
+ * @returns {string|null} A hex colour, or null if `hex` isn't one
+ */
+export const deepTone = (
+    hex,
+    { onLightHeader, saturation = 1, warmYellows = 0 }
+) => {
+    const rgb = parseHex(hex)
+    if (!rgb) {
+        return null
+    }
+    const { l, c, h } = rgbToOklch(rgb)
+    let lightness = DEEP_TONE_LIGHTNESS
+    if (!onLightHeader) {
+        lightness = l - DEEP_TONE_STEP
+        if (lightness < DEEP_TONE_MIN) {
+            lightness = Math.max(l + DEEP_TONE_STEP, DEEP_TONE_LIFTED)
+        }
+    }
+    return oklchToHex({
+        l: lightness,
+        c: Math.min(c * saturation, DEEP_TONE_MAX_CHROMA),
+        h: warmerYellow(h, warmYellows),
     })
 }
