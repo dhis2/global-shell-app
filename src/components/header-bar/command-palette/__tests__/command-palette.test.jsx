@@ -5,7 +5,12 @@ import React from 'react'
 import { BrowserRouter } from 'react-router'
 import CommandPalette from '../command-palette.jsx'
 import { CommandPaletteContextProvider } from '../context/command-palette-context.jsx'
-import { APP, COMMAND, MIN_APPS_NUM, SHORTCUT } from '../utils/constants.js'
+import {
+    APP,
+    COMMAND,
+    DEFAULT_TOP_APPS_COUNT,
+    SHORTCUT,
+} from '../utils/constants.js'
 
 const CommandPaletteProviderWrapper = ({ children }) => {
     return (
@@ -24,7 +29,7 @@ export const render = (ui, options) =>
 
 export const headerBarIconTest = 'headerbar-apps-icon'
 export const modalTest = 'headerbar-menu'
-export const minAppsNum = MIN_APPS_NUM // 8
+export const minAppsNum = DEFAULT_TOP_APPS_COUNT // 8
 
 export const testApps = new Array(minAppsNum + 1)
     .fill(null)
@@ -93,7 +98,7 @@ describe('Command Palette Component', () => {
 
         // Actions menu
         expect(queryByTestId('headerbar-actions-menu')).toBeInTheDocument()
-        // since apps < MIN_APPS_NUM (8)
+        // since apps < top apps count (default 8)
         expect(queryByTestId('headerbar-browse-apps')).not.toBeInTheDocument()
         // since commands < 1
         expect(

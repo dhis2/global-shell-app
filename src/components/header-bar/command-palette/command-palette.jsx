@@ -12,7 +12,13 @@ import useModal from './hooks/use-modal.js'
 import ModalContainer from './sections/modal-container.jsx'
 import NavigationKeysLegend from './sections/navigation-keys-legend.jsx'
 import SearchFilter from './sections/search-filter.jsx'
-import { ACTION, APP, HOME_VIEW, SHORTCUT } from './utils/constants.js'
+import {
+    ACTION,
+    APP,
+    DEFAULT_TOP_APPS_COUNT,
+    HOME_VIEW,
+    SHORTCUT,
+} from './utils/constants.js'
 import {
     filterItemsPerView,
     fuseOptions,
@@ -21,11 +27,21 @@ import {
 import HomeView from './views/home-view.jsx'
 import ListView from './views/list-view.jsx'
 
-const CommandPalette = ({ apps, commands, shortcuts }) => {
+const CommandPalette = ({
+    apps,
+    commands,
+    shortcuts,
+    topAppsCount = DEFAULT_TOP_APPS_COUNT,
+}) => {
     const containerEl = useRef(null)
     const { currentView, setCurrentView, filter, setFilter } =
         useCommandPaletteContext()
-    const actions = useAvailableActions({ apps, shortcuts, commands })
+    const actions = useAvailableActions({
+        apps,
+        shortcuts,
+        commands,
+        topAppsCount,
+    })
 
     const appsFuse = useMemo(() => new Fuse(apps, fuseOptions), [apps])
     const commandsFuse = useMemo(
@@ -109,7 +125,7 @@ const CommandPalette = ({ apps, commands, shortcuts }) => {
         gridColumnCount,
         gridRowCount,
         handleKeyDown: handleGridNavigation,
-    } = useGridNavigation(gridItems, listItems)
+    } = useGridNavigation(gridItems, listItems, topAppsCount)
 
     const { modalOpen, modalRef, setModalOpen } = useModal(currentItem)
 
@@ -141,7 +157,7 @@ const CommandPalette = ({ apps, commands, shortcuts }) => {
                     break
                 case 'Enter':
                     event.preventDefault()
-                    action()
+                    action?.()
                     if (type === APP || type === SHORTCUT) {
                         resetModal()
                     }
@@ -289,6 +305,7 @@ CommandPalette.propTypes = {
     apps: PropTypes.array,
     commands: PropTypes.array,
     shortcuts: PropTypes.array,
+    topAppsCount: PropTypes.number,
 }
 
 export default CommandPalette

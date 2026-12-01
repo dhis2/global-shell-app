@@ -4,7 +4,6 @@ import { isSameArray } from '../utils/compare-arrays.js'
 import {
     DESKTOP_GRID_COLUMNS,
     HOME_VIEW,
-    MIN_APPS_NUM,
     MOBILE_GRID_COLUMNS,
 } from '../utils/constants.js'
 import { useIsMobile } from './use-is-mobile.js'
@@ -23,7 +22,7 @@ const constructGrid = (items, columns) => {
     }, [])
 }
 
-const useGridNavigation = (gridItems, listItems) => {
+const useGridNavigation = (gridItems, listItems, topAppsCount) => {
     const gridItemsRef = useRef(gridItems)
     const listItemsRef = useRef(listItems)
     const { currentView, filter } = useCommandPaletteContext()
@@ -35,8 +34,8 @@ const useGridNavigation = (gridItems, listItems) => {
         : DESKTOP_GRID_COLUMNS
 
     const gridSection = useMemo(
-        () => constructGrid(gridItems.slice(0, MIN_APPS_NUM), gridColumnCount),
-        [gridItems, gridColumnCount]
+        () => constructGrid(gridItems.slice(0, topAppsCount), gridColumnCount),
+        [gridItems, topAppsCount, gridColumnCount]
     )
 
     const grid = useMemo(
@@ -46,13 +45,19 @@ const useGridNavigation = (gridItems, listItems) => {
 
     const handleKeyDown = useCallback(
         (event) => {
-            const updateLocation = (location) => {
+            const updateLocation = (location, { vertical = false } = {}) => {
                 if (grid?.length) {
                     if (location.y < 0) {
                         location.y = grid.length - 1
                     }
                     if (location.y > grid.length - 1) {
                         location.y = 0
+                    }
+                    if (vertical) {
+                        location.x = Math.min(
+                            location.x,
+                            grid[location.y].length - 1
+                        )
                     }
                     if (location.x < 0) {
                         location.x = grid[location.y].length - 1
@@ -74,13 +79,19 @@ const useGridNavigation = (gridItems, listItems) => {
                 case 'ArrowUp':
                     event.preventDefault()
                     setCurrentLocation((prev) =>
-                        updateLocation({ x: prev.x, y: prev.y - 1 })
+                        updateLocation(
+                            { x: prev.x, y: prev.y - 1 },
+                            { vertical: true }
+                        )
                     )
                     break
                 case 'ArrowDown':
                     event.preventDefault()
                     setCurrentLocation((prev) =>
-                        updateLocation({ x: prev.x, y: prev.y + 1 })
+                        updateLocation(
+                            { x: prev.x, y: prev.y + 1 },
+                            { vertical: true }
+                        )
                     )
                     break
                 case 'ArrowLeft':
