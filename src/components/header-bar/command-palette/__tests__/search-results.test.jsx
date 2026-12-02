@@ -236,7 +236,7 @@ describe('Command Palette - List View - Search Results', () => {
 
         // since there are no apps
         expect(appsGrid).not.toBeInTheDocument()
-        // since apps < MIN_APPS_NUM(8)
+        // since apps < top apps count (default 8)
         expect(browseAppsAction).not.toBeInTheDocument()
         // since commands > 1
         expect(browseCommandsAction).toBeInTheDocument()
