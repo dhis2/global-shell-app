@@ -9,7 +9,7 @@ import {
     testShortcuts,
     render,
     headerBarIconTest,
-} from './command-palette.test.jsx'
+} from '../test-utils.jsx'
 
 describe('Command Palette - List View - Browse Apps View', () => {
     beforeAll(() => {

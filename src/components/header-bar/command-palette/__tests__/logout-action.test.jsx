@@ -10,7 +10,7 @@ import {
     testApps,
     testCommands,
     testShortcuts,
-} from './command-palette.test.jsx'
+} from '../test-utils.jsx'
 
 jest.mock('@dhis2/app-runtime', () => ({
     ...jest.requireActual('@dhis2/app-runtime'),

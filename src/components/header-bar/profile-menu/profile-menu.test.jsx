@@ -30,7 +30,7 @@ describe('ProfileMenu logout', () => {
         document.body.innerHTML = ''
     })
 
-    it('clears sensitive caches and then logs out with a POST', async () => {
+    const renderProfileMenu = () =>
         render(
             <MemoryRouter>
                 <ProfileMenu
@@ -41,6 +41,9 @@ describe('ProfileMenu logout', () => {
                 />
             </MemoryRouter>
         )
+
+    it('clears sensitive caches and then logs out with a POST', async () => {
+        renderProfileMenu()
 
         fireEvent.click(screen.getByText('Log out'))
 
@@ -55,5 +58,30 @@ describe('ProfileMenu logout', () => {
             'https://domain.tld/dhis-web-commons-security/logout.action'
         )
         expect(document.body.contains(form)).toBe(true)
+    })
+
+    it('does not link to the logout URL', () => {
+        renderProfileMenu()
+
+        const logoutButton = screen.getByTestId('headerbar-profile-menu-logout')
+        expect(logoutButton.tagName).toBe('BUTTON')
+        expect(logoutButton.querySelector('a[href]')).toBeNull()
+    })
+
+    it('keeps the loading mask while the logout form is submitted', async () => {
+        renderProfileMenu()
+
+        fireEvent.click(screen.getByText('Log out'))
+
+        await waitFor(() => expect(submittedForms).toHaveLength(1))
+        expect(
+            screen.getByTestId('headerbar-profile-menu-loading-mask')
+        ).toBeInTheDocument()
+        expect(
+            screen.getByTestId('headerbar-profile-menu-logout')
+        ).toBeDisabled()
+
+        fireEvent.click(screen.getByText('Log out'))
+        expect(clearSensitiveCaches).toHaveBeenCalledTimes(1)
     })
 })

@@ -2,11 +2,7 @@ import { userEvent } from '@testing-library/user-event'
 import React from 'react'
 import { BrowserRouter } from 'react-router'
 import CommandPalette from '../command-palette.jsx'
-import {
-    headerBarIconTest,
-    render,
-    testShortcuts,
-} from './command-palette.test.jsx'
+import { headerBarIconTest, render, testShortcuts } from '../test-utils.jsx'
 
 describe('Command Palette - List View - Browse Shortcuts', () => {
     beforeAll(() => {

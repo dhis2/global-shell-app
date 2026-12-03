@@ -55,9 +55,9 @@ Feature: The HeaderBar contains a profile menu
     Scenario: The user can log out
         Given the HeaderBar loads without an error
         When the user opens the menu
-        Then contains a link to log out the user
+        Then contains a button to log out the user
         And there is no loading mask
-        When the user clicks the link to log out
+        When the user clicks the button to log out
         Then the user is logged out with a POST to the logout URL
 
     # The following are omitted because of testing complications

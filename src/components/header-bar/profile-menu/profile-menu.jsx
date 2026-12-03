@@ -17,7 +17,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router'
 import i18n from '../../../locales/index.js'
 import { DebugInfoMenuItem } from '../debug-info/debug-info-menu-item.jsx'
-import { getLogoutUrl, logOut } from '../log-out.js'
+import { logOut } from '../log-out.js'
 import { linkClassName, linkStyles } from '../react-router-link-styles.jsx'
 import { ProfileHeader } from './profile-header.jsx'
 import { UpdateNotification } from './update-notification.jsx'
@@ -116,23 +116,32 @@ const ProfileContents = ({
 
                 <MenuDivider dense />
 
-                <MenuItem
-                    dense
-                    // The href keeps the item focusable and a link for
-                    // assistive technology. By MenuItem implementation,
-                    // onClick overrides the default navigation, so a plain
-                    // click or Enter logs out with a POST
-                    href={getLogoutUrl(baseUrl)}
+                {/*
+                 * A button rather than a link with an href: logging out must
+                 * be a POST, and a link to the logout URL could be opened in
+                 * a new tab or copied, sending a GET that skips clearing
+                 * the caches.
+                 */}
+                <button
+                    type="button"
+                    className="logout-button"
+                    data-test="headerbar-profile-menu-logout"
+                    disabled={loading}
                     onClick={async () => {
                         setLoading(true)
                         await clearSensitiveCaches()
-                        setLoading(false)
+                        // Keep the loading mask up while the browser submits
+                        // the form and follows the redirect
                         logOut(baseUrl)
                     }}
-                    label={i18n.t('Log out')}
-                    value="logout"
-                    icon={<IconLogOut16 color={colors.grey600} />}
-                />
+                >
+                    <MenuItem
+                        dense
+                        label={i18n.t('Log out')}
+                        value="logout"
+                        icon={<IconLogOut16 color={colors.grey600} />}
+                    />
+                </button>
                 <DebugInfoMenuItem
                     hideProfileMenu={hideProfileMenu}
                     showDebugInfoModal={showDebugInfoModal}
@@ -166,6 +175,18 @@ const ProfileContents = ({
                 a:visited {
                     text-decoration: none;
                     display: block;
+                }
+
+                .logout-button {
+                    display: block;
+                    width: 100%;
+                    padding: 0;
+                    margin: 0;
+                    border: none;
+                    background: none;
+                    font: inherit;
+                    text-align: start;
+                    cursor: pointer;
                 }
             `}</style>
         </div>
