@@ -9,7 +9,7 @@ import {
     testApps,
     testCommands,
     testShortcuts,
-} from './command-palette.test.jsx'
+} from '../test-utils.jsx'
 
 const WrappedCommandPalette = () => (
     <BrowserRouter>
