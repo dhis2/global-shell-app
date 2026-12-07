@@ -18,6 +18,23 @@ import {
 import { onlineStatusTokens } from './online-status.tokens.js'
 
 const BADGE_REVEAL_DURATION_MS = 3000
+// Pointer hover in and out
+const BADGE_HOVER_MS = 150
+const BADGE_HOVER_EASING = 'cubic-bezier(0.23, 1, 0.32, 1)'
+// Collapsing on its own after the reveal is slower and softer than the
+// pointer leaving: it shrinks into the dot while the count fades out
+const BADGE_AUTO_HIDE_SHRINK_MS = 300
+const BADGE_AUTO_HIDE_SHRINK_EASING = 'cubic-bezier(0.215, 0.61, 0.355, 1)'
+const BADGE_AUTO_HIDE_FADE_MS = 200
+const BADGE_AUTO_HIDE_FADE_EASING = 'ease'
+const BADGE_AUTO_HIDE_MS = Math.max(
+    BADGE_AUTO_HIDE_SHRINK_MS,
+    BADGE_AUTO_HIDE_FADE_MS
+)
+const HOVER_TRANSITION = `transform ${BADGE_HOVER_MS}ms ${BADGE_HOVER_EASING},
+    opacity ${BADGE_HOVER_MS}ms ${BADGE_HOVER_EASING}`
+const AUTO_HIDE_TRANSITION = `transform ${BADGE_AUTO_HIDE_SHRINK_MS}ms ${BADGE_AUTO_HIDE_SHRINK_EASING},
+    opacity ${BADGE_AUTO_HIDE_FADE_MS}ms ${BADGE_AUTO_HIDE_FADE_EASING}`
 // The dot grows to the pill's height while the pill starts at the dot's size,
 // so the two meet as one shape halfway through the morph
 const DOT_SIZE = 6
@@ -100,8 +117,10 @@ const getStyles = ({
          * applies and slide it in from its bottom-left corner.
          */
         span.is-ready {
-            transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
-                opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+            transition: ${HOVER_TRANSITION};
+        }
+        span.is-ready.is-auto-hiding {
+            transition: ${AUTO_HIDE_TRANSITION};
         }
         a:hover span,
         a:active span {
@@ -161,6 +180,10 @@ const getStyles = ({
                 opacity: 1;
                 transform: translate(50%, -50%) scale(1);
             }
+            /* Hovering while it collapses opens it at hover speed */
+            a:hover span.is-ready.is-auto-hiding {
+                transition: ${HOVER_TRANSITION};
+            }
         }
 
         /* Reduced motion: keep a plain crossfade, drop the scaling */
@@ -201,9 +224,13 @@ export const NotificationIcon = ({
         shade,
         shadeBackground,
     } = useCustomColorContext()
-    const [badgeExpanded, setBadgeExpanded] = useState(count > 0)
+    // 'expanded', 'auto-hiding' (collapsing on its own) or 'rest'
+    const [badgeState, setBadgeState] = useState(
+        count > 0 ? 'expanded' : 'rest'
+    )
     // Turns the badge's transitions on after its first paint
     const [ready, setReady] = useState(false)
+    const pillRef = useRef(null)
     const hasBadge = count > 0
     useEffect(() => {
         if (!hasBadge) {
@@ -226,24 +253,40 @@ export const NotificationIcon = ({
             : label
 
     // Briefly reveal the full counter whenever a count arrives or changes, then
-    // collapse it back to a dot
+    // collapse it back to a dot with the auto-hide timing
     useEffect(() => {
         if (count === 0) {
-            setBadgeExpanded(false)
+            setBadgeState('rest')
             return
         }
-        setBadgeExpanded(true)
-        const timer = setTimeout(
-            () => setBadgeExpanded(false),
-            BADGE_REVEAL_DURATION_MS
-        )
-        return () => clearTimeout(timer)
+        setBadgeState('expanded')
+        let restTimer
+        const hideTimer = setTimeout(() => {
+            // Under the pointer, the hover keeps it open. Skip straight to
+            // rest so that leaving collapses it at hover speed.
+            const link = pillRef.current?.parentElement
+            const hovered =
+                window.matchMedia?.('(hover: hover) and (pointer: fine)')
+                    ?.matches && link?.matches(':hover')
+            if (hovered) {
+                setBadgeState('rest')
+                return
+            }
+            setBadgeState('auto-hiding')
+            restTimer = setTimeout(
+                () => setBadgeState('rest'),
+                BADGE_AUTO_HIDE_MS
+            )
+        }, BADGE_REVEAL_DURATION_MS)
+        return () => {
+            clearTimeout(hideTimer)
+            clearTimeout(restTimer)
+        }
     }, [count])
 
     // Round the pill to an even whole-pixel width. translate(50%) then lands on
     // a whole pixel, so the number doesn't shift by a fraction of a pixel when
     // the animation ends and the browser repaints the pill in place.
-    const pillRef = useRef(null)
     useLayoutEffect(() => {
         const pill = pillRef.current
         if (!pill) {
@@ -274,7 +317,9 @@ export const NotificationIcon = ({
         [bgColor, hasCustomColor, color, shade, shadeBackground]
     )
     const expandedClass =
-        (badgeExpanded ? ' is-expanded' : '') + (ready ? ' is-ready' : '')
+        (badgeState === 'expanded' ? ' is-expanded' : '') +
+        (badgeState === 'auto-hiding' ? ' is-auto-hiding' : '') +
+        (ready ? ' is-ready' : '')
 
     return (
         <Link

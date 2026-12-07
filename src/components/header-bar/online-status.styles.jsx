@@ -37,6 +37,7 @@ const styles = css`
         margin-inline-end: ${badge.marginInlineEnd}px;
     }
     .pill {
+        position: relative;
         display: flex;
         align-items: center;
         gap: ${badge.gapToLabel}px;
@@ -63,24 +64,20 @@ const styles = css`
         white-space: nowrap;
         translate: 0 ${badge.label.offsetY}px;
     }
-    .pill.offline .label {
-        animation: label-enter ${motion.labelEnterMs}ms
-            ${motion.labelEnterEasing};
+    /* Flash when the connection changes (see useChangeFlash) */
+    .flash {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: rgb(var(--os-ink));
+        opacity: 0;
+        pointer-events: none;
+        animation: change-flash ${motion.changeFlash.durationMs}ms
+            ${motion.changeFlash.easing};
     }
-    :global([dir='rtl']) .pill.offline .label {
-        animation-name: label-enter-rtl;
-    }
-    /* "Offline" comes out from the glyph's side */
-    @keyframes label-enter {
-        from {
-            opacity: 0;
-            transform: translateX(-${motion.labelEnterDistance}px);
-        }
-    }
-    @keyframes label-enter-rtl {
-        from {
-            opacity: 0;
-            transform: translateX(${motion.labelEnterDistance}px);
+    @keyframes change-flash {
+        30% {
+            opacity: ${motion.changeFlash.peakOpacity};
         }
     }
     .info {
@@ -119,18 +116,6 @@ const styles = css`
         }
         .container.bar {
             display: flex;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .pill.offline .label,
-        :global([dir='rtl']) .pill.offline .label {
-            animation-name: label-fade;
-        }
-    }
-    @keyframes label-fade {
-        from {
-            opacity: 0;
         }
     }
 `

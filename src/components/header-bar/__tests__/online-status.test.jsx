@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import React from 'react'
 import { OnlineStatus } from '../online-status.jsx'
 
@@ -63,5 +63,50 @@ describe('OnlineStatus', () => {
         expect(bar.lastElementChild.previousElementSibling).toBe(
             bar.querySelector('.info-dense')
         )
+    })
+
+    describe('flash on change', () => {
+        beforeEach(() => jest.useFakeTimers())
+        afterEach(() => jest.useRealTimers())
+
+        const flashOf = (container) => container.querySelector('.flash')
+        const setOnline = (rerender, online, props = {}) => {
+            mockConnection.isConnected = online
+            rerender(<OnlineStatus {...props} />)
+        }
+        const wait = (ms) => act(() => jest.advanceTimersByTime(ms))
+
+        it('shows the new state at once and flashes, not on first render', () => {
+            const { container, rerender } = render(<OnlineStatus />)
+            expect(flashOf(container)).toBeNull()
+
+            setOnline(rerender, false)
+            expect(pillOf(container).classList.contains('offline')).toBe(true)
+            expect(pillOf(container).querySelector('.flash')).not.toBeNull()
+
+            // Gone after its duration, even if its animation never ran
+            wait(500)
+            expect(flashOf(container)).toBeNull()
+        })
+
+        it('changes without a flash within the cooldown', () => {
+            const { container, rerender } = render(<OnlineStatus />)
+            setOnline(rerender, false)
+            wait(1000)
+
+            setOnline(rerender, true)
+            expect(pillOf(container).classList.contains('offline')).toBe(false)
+            expect(flashOf(container)).toBeNull()
+
+            wait(4000)
+            setOnline(rerender, false)
+            expect(flashOf(container)).not.toBeNull()
+        })
+
+        it('never flashes the bar on narrow screens', () => {
+            const { container, rerender } = render(<OnlineStatus dense />)
+            setOnline(rerender, false, { dense: true })
+            expect(flashOf(container)).toBeNull()
+        })
     })
 })

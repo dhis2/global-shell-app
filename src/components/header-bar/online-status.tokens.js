@@ -1,7 +1,5 @@
 /**
  * Every value behind the connection status in the header bar, in one place.
- * The Connection Status Design lab exports this whole file, so tweaks made
- * there can be pasted straight back in.
  *
  * The badge is a small pill holding a glyph and the word "Online" or
  * "Offline". The glyph is two arrows passing each other: data going to and
@@ -88,9 +86,17 @@ export const onlineStatusTokens = {
     },
 
     motion: {
-        // "Offline" fading and sliding in beside the glyph
-        labelEnterMs: 0,
-        labelEnterDistance: 0,
-        labelEnterEasing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        // A brief flash of the text colour over the pill whenever the
+        // connection changes, either way. The pill itself always shows
+        // isConnected as the runtime reports it, with no delay.
+        changeFlash: {
+            durationMs: 500,
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+            // Opacity of the flash at its brightest, 30% of the way in
+            peakOpacity: 0.15,
+            // Within this time of the last flash, a change shows without one,
+            // so a spotty connection doesn't keep flashing
+            cooldownMs: 5000,
+        },
     },
 }
