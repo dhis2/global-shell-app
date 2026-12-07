@@ -5,9 +5,9 @@ import { UserAvatar } from '@dhis2-ui/user-avatar'
 import PropTypes from 'prop-types'
 import React, { useCallback, useRef, useState } from 'react'
 import i18n from '../../locales/index.js'
+import { useCustomColorContext } from './custom-color-context.jsx'
 import { DebugInfoModal } from './debug-info/debug-info-modal.jsx'
 import { ProfileMenu } from './profile-menu/index.js'
-import { useCustomColorContext } from './custom-color-context.jsx'
 
 const Profile = ({ name, avatarId, helpUrl, username }) => {
     const [showProfileMenu, setShowProfileMenu] = useState(false)
@@ -20,11 +20,11 @@ const Profile = ({ name, avatarId, helpUrl, username }) => {
         []
     )
 
-    const customColor = useCustomColorContext()
+    const { shadeBackground, avatarColor } = useCustomColorContext()
+    const avatarStyle = avatarColor ? `background-color: ${avatarColor};` : ''
 
-    const hoverStyle = customColor?.bgColor
-        ? 'opacity: 0.8;'
-        : 'background: #104f7e;'
+    // Hover is the same shade as the status pill
+    const hoverStyle = `background: ${shadeBackground || '#10436a'};`
 
     return (
         <div
@@ -94,6 +94,13 @@ const Profile = ({ name, avatarId, helpUrl, username }) => {
                 }
                 .headerbar-profile-btn:active {
                     ${hoverStyle}
+                }
+                /*
+                 * On custom header colours, the initials circle takes a deep
+                 * tone of the header's hue instead of the library's grey
+                 */
+                .headerbar-profile-btn :global(.text-avatar) {
+                    ${avatarStyle}
                 }
             `}</style>
         </div>
