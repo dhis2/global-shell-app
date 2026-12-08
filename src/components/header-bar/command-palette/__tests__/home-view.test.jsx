@@ -55,7 +55,7 @@ describe('Command Palette - Home View', () => {
         expect(getAllByText(/Test App/)).toHaveLength(8)
 
         // Actions menu
-        // since apps > MIN_APPS_NUM(8)
+        // since apps > top apps count (default 8)
         expect(queryByTestId('headerbar-browse-apps')).toBeInTheDocument()
         // since commands > 1
         expect(queryByTestId('headerbar-browse-commands')).toBeInTheDocument()
@@ -321,5 +321,67 @@ describe('Command Palette - Home View', () => {
 
         await user.keyboard('{ArrowUp}')
         expect(rowOneFirstApp).toHaveClass('highlighted')
+    })
+
+    describe('custom top apps count', () => {
+        const renderWithCount = (topAppsCount) =>
+            render(
+                <BrowserRouter>
+                    <CommandPalette
+                        apps={testApps}
+                        shortcuts={testShortcuts}
+                        commands={testCommands}
+                        topAppsCount={topAppsCount}
+                    />
+                </BrowserRouter>
+            )
+        const getTopApps = (getByTestId) =>
+            getByTestId('headerbar-top-apps-list').querySelectorAll('.item')
+
+        it('shows the given number of apps', () => {
+            const { container, getByTestId, queryByTestId } = renderWithCount(6)
+
+            fireEvent.keyDown(container, { key: 'k', ctrlKey: true })
+
+            expect(getTopApps(getByTestId).length).toBe(6)
+            // 9 apps > 6
+            expect(queryByTestId('headerbar-browse-apps')).toBeInTheDocument()
+        })
+
+        it('shows all apps and hides "Browse apps" when the count covers all apps', () => {
+            const { container, getByTestId, queryByTestId } = renderWithCount(
+                testApps.length + 5
+            )
+
+            fireEvent.keyDown(container, { key: 'k', ctrlKey: true })
+
+            expect(getTopApps(getByTestId).length).toBe(testApps.length)
+            expect(
+                queryByTestId('headerbar-browse-apps')
+            ).not.toBeInTheDocument()
+        })
+
+        it('moves to the nearest item of a partly filled row with the up and down arrows', async () => {
+            const user = userEvent.setup()
+            // 7 apps in 4 columns: the second row has only 3 items
+            const { container, getByTestId } = renderWithCount(7)
+
+            fireEvent.keyDown(container, { key: 'k', ctrlKey: true })
+
+            const topApps = getTopApps(getByTestId)
+            expect(topApps.length).toBe(7)
+
+            // go to the last item of the first row
+            await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+            expect(topApps[3]).toHaveClass('highlighted')
+
+            // the second row has no 4th item: the last one is highlighted
+            await user.keyboard('{ArrowDown}')
+            expect(topApps[6]).toHaveClass('highlighted')
+
+            // back to the first row in the same column
+            await user.keyboard('{ArrowUp}')
+            expect(topApps[2]).toHaveClass('highlighted')
+        })
     })
 })

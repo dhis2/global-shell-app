@@ -17,14 +17,19 @@ import {
     ALL_APPS_VIEW,
     ALL_COMMANDS_VIEW,
     ALL_SHORTCUTS_VIEW,
+    DEFAULT_TOP_APPS_COUNT,
     FILTERABLE_ACTION,
     HOME_VIEW,
-    MIN_APPS_NUM,
     MIN_COMMANDS_NUM,
     MIN_SHORTCUTS_NUM,
 } from '../utils/constants.js'
 
-export const useAvailableActions = ({ apps, shortcuts, commands }) => {
+export const useAvailableActions = ({
+    apps,
+    shortcuts,
+    commands,
+    topAppsCount = DEFAULT_TOP_APPS_COUNT,
+}) => {
     const { baseUrl } = useConfig()
     const { currentView, filter, setCurrentView, setFilter } =
         useCommandPaletteContext()
@@ -67,7 +72,7 @@ export const useAvailableActions = ({ apps, shortcuts, commands }) => {
         }
 
         if (currentView === HOME_VIEW) {
-            if (apps?.length > MIN_APPS_NUM) {
+            if (apps?.length > topAppsCount) {
                 actionsArray.push({
                     type: FILTERABLE_ACTION,
                     name: i18n.t('Browse apps'),
@@ -106,6 +111,7 @@ export const useAvailableActions = ({ apps, shortcuts, commands }) => {
         return actionsArray
     }, [
         apps,
+        topAppsCount,
         shortcuts,
         commands,
         currentView,

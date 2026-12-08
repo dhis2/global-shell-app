@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router'
 import i18n from '../../locales/index.js'
 import CommandPalette from './command-palette/command-palette.jsx'
 import { CommandPaletteContextProvider } from './command-palette/context/command-palette-context.jsx'
+import { useTopAppsCount } from './command-palette/hooks/use-top-apps-count.js'
 import { APP, SHORTCUT } from './command-palette/utils/constants.js'
 import { useCustomColorContext } from './custom-color-context.jsx'
 import { HeaderBarContextProvider } from './header-bar-context.jsx'
@@ -62,6 +63,8 @@ export const HeaderBar = ({
 }) => {
     const { appName: configAppName, pwaEnabled } = useConfig()
     const { loading, error, data } = useDataQuery(query)
+    // separate query: a missing value (404) must not break the header
+    const topAppsCount = useTopAppsCount()
     const navigate = useNavigate()
 
     const { color, bgColor } = useCustomColorContext()
@@ -176,6 +179,7 @@ export const HeaderBar = ({
                                     apps={apps}
                                     commands={commands}
                                     shortcuts={shortcuts}
+                                    topAppsCount={topAppsCount}
                                 />
                             </CommandPaletteContextProvider>
                             <Profile
