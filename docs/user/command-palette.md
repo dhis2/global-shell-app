@@ -21,6 +21,9 @@ When it opens, the command palette shows four parts:
 
 1. A search box at the top. It searches all items.
 2. A grid of **Top apps**, with eight apps by default.
+
+    The number is set per user. To change it, save a whole number from 1 to 24 in your user data store, with the namespace `global-shell` and the key `topAppsCount`.
+
 3. A list of **Actions**:
 
     - **Browse apps**: opens the list of all apps. This action shows only when the instance has more apps than the **Top apps** grid shows.
