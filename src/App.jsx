@@ -12,6 +12,7 @@ import {
     getSessionCookie,
 } from './components/session-handler/index.ts'
 import { ClientPWAProvider } from './lib/clientPWAUpdateState.jsx'
+import { useCspViolationNotices } from './lib/useCspViolationNotices.js'
 
 const APPS_INFO_QUERY = {
     appMenu: {
@@ -34,6 +35,9 @@ const Layout = ({ appsInfoQuery }) => {
     const sessionCookie = getSessionCookie()
 
     const { systemInfo } = useConfig()
+    useCspViolationNotices({
+        modules: appsInfoQuery?.data?.appMenu?.modules,
+    })
 
     const supportsSessionHandler =
         sessionCookie?.sessionExpiryTime &&
